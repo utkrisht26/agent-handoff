@@ -13,6 +13,12 @@ kind, *args = sys.argv[1:]
 if args[:1] == ["--version"]:
     print(f"{kind} 1.6.3")
     sys.exit()
+if args[:1] in (["mcp"], ["auth"]):
+    with open(os.environ["FAKE_LOG"], "a", encoding="utf-8") as log:
+        log.write(json.dumps({"kind": kind, "args": args}) + "\n")
+    if args[0] == "auth":
+        print(json.dumps({"loggedIn": "FAKE_SIGNED_OUT" not in os.environ}))
+    sys.exit()
 
 prompt = sys.stdin.buffer.read().decode("utf-8")
 if kind == "agy":

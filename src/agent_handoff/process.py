@@ -15,6 +15,7 @@ from .git import NO_WINDOW
 from .store import ProcessRef
 
 WINDOWS = sys.platform == "win32"
+MACOS = sys.platform == "darwin"
 PROGRAMS: dict[AgentId, str] = {"claude": "claude", "codex": "codex", "antigravity": "agy"}
 
 TASK_ENV = "AGENT_HANDOFF_TASK"
@@ -64,11 +65,43 @@ def find_agent(config: Config, agent: AgentId) -> str | None:
     if configured:
         return configured if Path(configured).is_file() else None
     for folder in _search_path(config).split(os.pathsep):
+        if agent == "claude" and Path(folder).name.lower() == "windowsapps":
+            continue  # Older Claude desktop apps put a Claude.exe here that opens the app itself.
         for extension in (".exe", ".cmd", ".bat") if WINDOWS else ("",):
             file = Path(folder, PROGRAMS[agent] + extension)
             if file.is_absolute() and file.is_file() and os.access(file, os.X_OK):
                 return str(file)
-    return None
+    return desktop_app_claude() if agent == "claude" else None
+
+
+def desktop_app_claude() -> str | None:
+    """The copy of Claude Code that the Claude desktop app downloads for its Code tab. It is not on the PATH,
+    and its folder changes with every update, so this looks for the newest one each time."""
+    home = Path.home()
+    program = "claude"
+    if WINDOWS:
+        local = Path(os.environ.get("LOCALAPPDATA") or home / "AppData" / "Local")
+        roaming = Path(os.environ.get("APPDATA") or home / "AppData" / "Roaming")
+        # The app has moved this folder over time, and Windows redirects it for packaged installs.
+        roots = [
+            *local.glob("Claude-Data/claude_*/claude-code"),
+            *local.glob("Packages/Claude_*/LocalCache/Roaming/Claude/claude-code"),
+            roaming / "Claude" / "claude-code",
+        ]
+        program = "claude.exe"
+    elif MACOS:
+        roots = [home / "Library" / "Application Support" / "Claude" / "claude-code"]
+        program = "claude.app/Contents/MacOS/claude"
+    else:
+        roots = [Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config") / "Claude" / "claude-code"]
+    found = []
+    for version in (folder for root in roots for folder in root.glob("[0-9]*")):
+        number = [int(part) for part in re.findall(r"\d+", version.name)]
+        # Newer apps put a build folder between the version and the program.
+        for file in (version / program, *version.glob(f"*/{program}")):
+            if file.is_file() and os.access(file, os.X_OK):
+                found.append((number, file.stat().st_mtime, str(file)))
+    return max(found)[2] if found else None
 
 
 def spawn_agent(agent: AgentId, args: list[str], cwd: str, task_id: str | None = None) -> subprocess.Popen[bytes]:

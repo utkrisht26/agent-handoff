@@ -13,7 +13,7 @@ from .base import Event, RunPlan, RunRequest, RunResult, SessionInfo, last, last
 class Claude:
     id: AgentId = "claude"
     name = "Claude Code"
-    login_hint = "Run `claude` once in a terminal and sign in."
+    login_hint = "The Claude desktop app's sign-in does not count here. `agent-handoff setup` shows how to sign in."
 
     def plan(self, request: RunRequest, prompt: str) -> RunPlan:
         args = ["-p", "--output-format", "stream-json", "--verbose", "--strict-mcp-config"]

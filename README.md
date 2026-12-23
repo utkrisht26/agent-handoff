@@ -13,6 +13,7 @@ This is an early version. So far it has only been run on Linux.
 | | Status |
 | --- | --- |
 | Claude Code 2.1.357 | Works: tasks, unattended edits, follow-ups and questions to earlier sessions. |
+| Claude desktop app | The app's own copy of Claude Code is found and used, tested on Linux with a copy of its folder layout. **Not tried with the app itself yet.** |
 | Codex 0.180.0 | The real program works, but only with a stand-in for OpenAI's model, not with a signed-in account. |
 | Antigravity 1.6.3 | **Has not completed a real task yet.** It registers, accepts the options used and reports a missing sign-in. |
 | Windows and macOS | **Not tested.** There is code for both. |
@@ -37,6 +38,15 @@ If the command is not found, run `uv tool update-shell` and open a new terminal.
 `setup` registers the server with every agent it finds, through that agent's own `mcp add` command. It also prints
 the setting that stops each agent from asking you before every hand-off. Restart any agent that is open.
 `agent-handoff setup --remove` undoes the registration.
+
+### With the Claude desktop app
+
+The Code tab uses the same settings as Claude Code in a terminal, so `setup` covers it too. Afterwards, quit the app
+fully, reopen it and start a new **local** session. Cloud sessions run on another computer and cannot reach your agents.
+
+The app comes with its own copy of Claude Code and its own sign-in, and other programs cannot use that sign-in. So
+without a separate Claude Code install, Claude can send tasks to other agents straight away, but they cannot send tasks
+to Claude until you sign in once more. `setup` prints the command for that.
 
 ## Use
 
