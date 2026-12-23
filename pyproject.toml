@@ -3,6 +3,8 @@ name = "agent-handoff"
 version = "0.2.0"
 description = "Local MCP server that lets coding agents on one computer hand work to each other"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["mcp>=2.4,<3", "psutil>=6", "pydantic>=2.7"]
 

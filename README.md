@@ -6,15 +6,31 @@ one of them what you want. It sends tasks to the others, passes results along, a
 It is a local MCP server and only carries messages. **The agents decide who does what, from your instructions.**
 Each one runs as its own official program under your own sign-in. This project never reads or stores credentials.
 
+## What has been tested
+
+This is an early version. So far it has only been run on Linux.
+
+| | Status |
+| --- | --- |
+| Claude Code 2.1.357 | Works: tasks, unattended edits, follow-ups and questions to earlier sessions. |
+| Codex 0.180.0 | The real program works, but only with a stand-in for OpenAI's model, not with a signed-in account. |
+| Antigravity 1.6.3 | **Has not completed a real task yet.** It registers, accepts the options used and reports a missing sign-in. |
+| Windows and macOS | **Not tested.** There is code for both. |
+
+If something fails, please open an issue with the output of `agent-handoff show <task id>`. Check it for private
+details first.
+
 ## Install
 
 Needs Python 3.11 or later, [uv](https://docs.astral.sh/uv/) (or pipx), and at least two of the agents installed
-and signed in. In this folder:
+and signed in.
 
 ```bash
-uv tool install .        # or: pipx install .
+uv tool install git+https://github.com/utkrisht26/agent-handoff
 agent-handoff setup
 ```
+
+From a copy of this repository, `uv tool install .` does the same.
 
 If the command is not found, run `uv tool update-shell` and open a new terminal.
 
@@ -98,3 +114,7 @@ plan. Set `keep_api_keys` to `true` to pass them on. Tasks and logs are kept in 
 format are in one file under `src/agent_handoff/agents`. To add another agent, add a file there and list it in
 `ADAPTERS`, its ID in `AgentId` in `config.py` and `_ID` in `store.py`, its program in `PROGRAMS` in `process.py`, and
 its registration in `setup.py`.
+
+## License
+
+[MIT](LICENSE)
