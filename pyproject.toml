@@ -1,0 +1,27 @@
+[project]
+name = "agent-handoff"
+version = "0.2.0"
+description = "Local MCP server that lets coding agents on one computer hand work to each other"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["mcp>=2.4,<3", "psutil>=6", "pydantic>=2.7"]
+
+[project.scripts]
+agent-handoff = "agent_handoff.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-xdist>=3.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-n 4"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
